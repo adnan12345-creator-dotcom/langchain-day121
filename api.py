@@ -7,6 +7,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.output_parsers import StrOutputParser
 
 # STEP 1: Load environment variables
 load_dotenv()
@@ -47,6 +48,8 @@ model = FakeListChatModel(
     responses=["Hello! I am your practice chatbot."]
 )
 
+parser = StrOutputParser()
+
 # STEP 7: Home endpoint
 @app.get("/")
 def home():
@@ -61,7 +64,9 @@ def chat(
     api_key: str = Depends(verify_api_key)
 ):
 
-    response = model.invoke(request.message)
+    ai_response = model.invoke(request.message)
+    
+    response = parser.invoke(ai_response)
 
     return {
         "user_message": request.message,
